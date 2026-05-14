@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>CKEditor 5 — Atomization Fixture</title>
+        <link rel="stylesheet" href="../../shared.css" />
+        <style>
+            #editor-host .ck-editor__editable_inline {
+                min-height: 480px;
+                background: var(--surface);
+                color: var(--surface-fg);
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <a class="back-link" href="../../">← all fixtures</a>
+            <header>
+                <h1>CKEditor 5</h1>
+                <p class="description">
+                    CKEditor 5 Classic build from the official CDN. Tables and lists are
+                    included by default; the seed exercises both.
+                </p>
+            </header>
+
+            <main>
+                <div id="editor-host"></div>
+            </main>
+        </div>
+
+        <script src="https://cdn.ckeditor.com/ckeditor5/43.3.1/classic/ckeditor.js"></script>
+        <script>
+            const seed = `
+<h2>Atomization Test Document</h2>
+<p>This paragraph contains <strong>bold text</strong>, <em>italic emphasis</em>, an inline <code>code-token</code>, and a <a href="https://example.com">link to nowhere</a> — all within a single atom because inline formatting does not split atoms.</p>
+<p>A second paragraph is its own atom, with punctuation and numbers like 12345.</p>
+<h3>Bulleted list</h3>
+<ul>
+  <li>First bullet with <strong>bold</strong> word</li>
+  <li>Second bullet with nested:
+    <ul>
+      <li>Sub-bullet one</li>
+      <li>Sub-bullet two with <em>italic</em></li>
+    </ul>
+  </li>
+  <li>Third top-level bullet</li>
+</ul>
+<h3>Numbered steps</h3>
+<ol>
+  <li>Plan the work</li>
+  <li>Do the work with <em>care</em></li>
+  <li>Review the work</li>
+</ol>
+<h3>Reference table</h3>
+<figure class="table"><table>
+  <thead><tr><th>Field</th><th>Purpose</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Title</td><td>Basic text</td><td>Should remain plain</td></tr>
+    <tr><td>Description</td><td>Rich text body</td><td>May include nested structure</td></tr>
+    <tr><td>Status</td><td>Workflow value</td><td>Useful for follow-up edits</td></tr>
+  </tbody>
+</table></figure>
+<h3>Quoted wisdom</h3>
+<blockquote><p>Be careful when replacing only part of a document: broad replacements can accidentally remove formatting outside the intended section.</p></blockquote>
+<h3>Line breaks</h3>
+<p>First line<br>Second line<br>Third line — all one atom.</p>
+`;
+
+            ClassicEditor.create(document.querySelector("#editor-host"), {
+                initialData: seed.trim()
+            })
+                .then(editor => {
+                    window.ckeditor = editor;
+                    window.editorReady = true;
+                })
+                .catch(error => {
+                    console.error("CKEditor init failed:", error);
+                    window.editorReady = false;
+                });
+        </script>
+    </body>
+</html>

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>Slate — Atomization Fixture</title>
+        <link rel="stylesheet" href="../../shared.css" />
+        <style>
+            #editor [contenteditable] {
+                min-height: 480px;
+                padding: 16px 20px;
+                background: var(--surface);
+                color: var(--surface-fg);
+                border: 1px solid var(--surface-border);
+                border-radius: 6px;
+                outline: none;
+            }
+            #editor [contenteditable]:focus {
+                border-color: var(--accent);
+                box-shadow: 0 0 0 3px rgba(76, 194, 255, 0.18);
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <a class="back-link" href="../../">← all fixtures</a>
+            <header>
+                <h1>Slate</h1>
+                <p class="description">
+                    Slate + React via esm.sh, with a small custom renderer for headings,
+                    lists, blockquotes, links, and inline marks.
+                </p>
+                <p class="fixture-note">
+                    Tables are omitted on purpose. Slate has no built-in table primitive
+                    and a hand-rolled one would push this fixture out of KISS territory.
+                    The rest of the canonical atomization document is present.
+                </p>
+            </header>
+
+            <main>
+                <div id="editor"></div>
+            </main>
+        </div>
+
+        <script type="module">
+            import React, { useCallback, useMemo, useState } from "https://esm.sh/react@18.3.1";
+            import { createRoot } from "https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1";
+            import { createEditor } from "https://esm.sh/slate@0.123.0";
+            import {
+                Editable,
+                Slate,
+                withReact
+            } from "https://esm.sh/slate-react@0.123.0?deps=react@18.3.1,react-dom@18.3.1,slate@0.123.0";
+
+            const t = (text, marks = {}) => ({ text, ...marks });
+            const link = (href, ...children) => ({ type: "link", href, children });
+            const p = (...children) => ({ type: "paragraph", children });
+            const h = (level, text) => ({ type: `heading-${level}`, children: [{ text }] });
+            const li = (...children) => ({
+                type: "list-item",
+                children: children.length === 1 && children[0].text !== undefined
+                    ? [p(...children)]
+                    : children
+            });
+
+            const initialValue = [
+                h("one", "Atomization Test Document"),
+                p(
+                    t("This paragraph contains "),
+                    t("bold text", { bold: true }),
+                    t(", "),
+                    t("italic emphasis", { italic: true }),
+                    t(", an inline "),
+                    t("code-token", { code: true }),
+                    t(", and a "),
+                    link("https://example.com", t("link to nowhere")),
+                    t(" — all within a single atom because inline formatting does not split atoms.")
+                ),
+                p(
+                    t("A second paragraph is its own atom, with punctuation and numbers like 12345.")
+                ),
+                h("two", "Bulleted list"),
+                {
+                    type: "bulleted-list",
+                    children: [
+                        li(t("First bullet with "), t("bold", { bold: true }), t(" word")),
+                        {
+                            type: "list-item",
+                            children: [
+                                p(t("Second bullet with nested:")),
+                                {
+                                    type: "bulleted-list",
+                                    children: [
+                                        li(t("Sub-bullet one")),
+                                        li(t("Sub-bullet two with "), t("italic", { italic: true }))
+                                    ]
+                                }
+                            ]
+                        },
+                        li(t("Third top-level bullet"))
+                    ]
+                },
+                h("two", "Numbered steps"),
+                {
+                    type: "numbered-list",
+                    children: [
+                        li(t("Plan the work")),
+                        li(t("Do the work with "), t("care", { italic: true })),
+                        li(t("Review the work"))
+                    ]
+                },
+                h("two", "Quoted wisdom"),
+                {
+                    type: "block-quote",
+                    children: [
+                        p(
+                            t("Be careful when replacing only part of a document: broad replacements can accidentally remove formatting outside the intended section.")
+                        )
+                    ]
+                },
+                h("two", "Line breaks"),
+                p(
+                    t("First line\nSecond line\nThird line — all one atom.")
+                )
+            ];
+
+            const Element = ({ attributes, children, element }) => {
+                switch (element.type) {
+                    case "heading-one":
+                        return React.createElement("h1", attributes, children);
+                    case "heading-two":
+                        return React.createElement("h2", attributes, children);
+                    case "block-quote":
+                        return React.createElement("blockquote", attributes, children);
+                    case "bulleted-list":
+                        return React.createElement("ul", attributes, children);
+                    case "numbered-list":
+                        return React.createElement("ol", attributes, children);
+                    case "list-item":
+                        return React.createElement("li", attributes, children);
+                    case "link":
+                        return React.createElement(
+                            "a",
+                            { ...attributes, href: element.href },
+                            children
+                        );
+                    default:
+                        return React.createElement("p", attributes, children);
+                }
+            };
+
+            const Leaf = ({ attributes, children, leaf }) => {
+                let node = children;
+                if (leaf.bold) node = React.createElement("strong", null, node);
+                if (leaf.italic) node = React.createElement("em", null, node);
+                if (leaf.code) node = React.createElement("code", null, node);
+                return React.createElement("span", attributes, node);
+            };
+
+            const App = () => {
+                const editor = useMemo(() => withReact(createEditor()), []);
+                const [value, setValue] = useState(initialValue);
+                const renderElement = useCallback(props => React.createElement(Element, props), []);
+                const renderLeaf = useCallback(props => React.createElement(Leaf, props), []);
+
+                return React.createElement(
+                    Slate,
+                    { editor, initialValue: value, onChange: setValue },
+                    React.createElement(Editable, {
+                        renderElement,
+                        renderLeaf,
+                        "aria-label": "Slate fixture"
+                    })
+                );
+            };
+
+            createRoot(document.querySelector("#editor")).render(React.createElement(App));
+            window.editorReady = true;
+        </script>
+    </body>
+</html>

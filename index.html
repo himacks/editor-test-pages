@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>Editor Test Pages</title>
+        <link rel="stylesheet" href="shared.css" />
+    </head>
+    <body>
+        <div class="container">
+            <header>
+                <h1>Editor Test Pages</h1>
+                <p class="description">
+                    Six rich-text editor fixtures, each seeded with the same atomization
+                    test content. Used to verify the replacement engine's atom
+                    segmentation across the editor universe we care about.
+                </p>
+            </header>
+
+            <main class="fixture-grid">
+                <a class="fixture-card" href="editors/native/">
+                    <h2>Native</h2>
+                    <p>
+                        Plain <code>contenteditable</code>, <code>&lt;textarea&gt;</code>,
+                        and single-line <code>&lt;input&gt;</code>.
+                    </p>
+                </a>
+                <a class="fixture-card" href="editors/quill/">
+                    <h2>Quill</h2>
+                    <p>Quill v2 Snow theme. No tables (core omits them).</p>
+                </a>
+                <a class="fixture-card" href="editors/prosemirror/">
+                    <h2>ProseMirror</h2>
+                    <p>schema-basic + lists + tables, HTML-seeded.</p>
+                </a>
+                <a class="fixture-card" href="editors/lexical/">
+                    <h2>Lexical</h2>
+                    <p>Rich text + lists + tables, programmatically seeded.</p>
+                </a>
+                <a class="fixture-card" href="editors/ckeditor5/">
+                    <h2>CKEditor 5</h2>
+                    <p>Classic build with built-in tables and lists.</p>
+                </a>
+                <a class="fixture-card" href="editors/slate/">
+                    <h2>Slate</h2>
+                    <p>Slate + React via esm.sh. No tables (KISS).</p>
+                </a>
+            </main>
+        </div>
+    </body>
+</html>

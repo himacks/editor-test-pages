@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>Lexical — Atomization Fixture</title>
+        <link rel="stylesheet" href="../../shared.css" />
+        <style>
+            #editor[contenteditable] {
+                min-height: 480px;
+                padding: 16px 20px;
+                background: var(--surface);
+                color: var(--surface-fg);
+                border: 1px solid var(--surface-border);
+                border-radius: 6px;
+                outline: none;
+            }
+            #editor:focus {
+                border-color: var(--accent);
+                box-shadow: 0 0 0 3px rgba(76, 194, 255, 0.18);
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <a class="back-link" href="../../">← all fixtures</a>
+            <header>
+                <h1>Lexical</h1>
+                <p class="description">
+                    Lexical headless API with rich-text, list, and table nodes. Content is
+                    built programmatically because Lexical has no public HTML-to-state
+                    parser at this layer.
+                </p>
+            </header>
+
+            <main>
+                <div
+                    id="editor"
+                    class="editor-surface"
+                    contenteditable="true"
+                    role="textbox"
+                    aria-label="Lexical fixture"
+                ></div>
+            </main>
+        </div>
+
+        <script type="module">
+            import {
+                $createParagraphNode,
+                $createLineBreakNode,
+                $createTextNode,
+                $getRoot,
+                createEditor
+            } from "https://esm.sh/lexical@0.21.0";
+            import {
+                $createHeadingNode,
+                $createQuoteNode,
+                HeadingNode,
+                QuoteNode
+            } from "https://esm.sh/@lexical/rich-text@0.21.0?deps=lexical@0.21.0";
+            import {
+                $createListItemNode,
+                $createListNode,
+                ListItemNode,
+                ListNode
+            } from "https://esm.sh/@lexical/list@0.21.0?deps=lexical@0.21.0";
+            import {
+                $createTableCellNode,
+                $createTableNode,
+                $createTableRowNode,
+                TableCellNode,
+                TableNode,
+                TableRowNode
+            } from "https://esm.sh/@lexical/table@0.21.0?deps=lexical@0.21.0";
+            import {
+                $createLinkNode,
+                LinkNode
+            } from "https://esm.sh/@lexical/link@0.21.0?deps=lexical@0.21.0";
+
+            const editor = createEditor({
+                namespace: "atomization-test",
+                nodes: [
+                    HeadingNode,
+                    QuoteNode,
+                    ListNode,
+                    ListItemNode,
+                    TableNode,
+                    TableCellNode,
+                    TableRowNode,
+                    LinkNode
+                ],
+                onError(error) {
+                    console.error(error);
+                }
+            });
+
+            editor.setRootElement(document.querySelector("#editor"));
+
+            const text = (value, format) => {
+                const node = $createTextNode(value);
+                if (format) node.toggleFormat(format);
+                return node;
+            };
+            const paragraph = (...children) => {
+                const node = $createParagraphNode();
+                children.forEach(child => node.append(child));
+                return node;
+            };
+            const heading = (level, content) => {
+                const node = $createHeadingNode(level);
+                node.append($createTextNode(content));
+                return node;
+            };
+            const li = (...children) => $createListItemNode().append(...children);
+            const liText = value => li($createTextNode(value));
+
+            editor.update(() => {
+                const root = $getRoot();
+                root.clear();
+
+                root.append(heading("h1", "Atomization Test Document"));
+
+                const link = $createLinkNode("https://example.com");
+                link.append($createTextNode("link to nowhere"));
+                root.append(
+                    paragraph(
+                        text("This paragraph contains "),
+                        text("bold text", "bold"),
+                        text(", "),
+                        text("italic emphasis", "italic"),
+                        text(", an inline "),
+                        text("code-token", "code"),
+                        text(", and a "),
+                        link,
+                        text(
+                            " — all within a single atom because inline formatting does not split atoms."
+                        )
+                    )
+                );
+
+                root.append(
+                    paragraph(
+                        text(
+                            "A second paragraph is its own atom, with punctuation and numbers like 12345."
+                        )
+                    )
+                );
+
+                root.append(heading("h2", "Bulleted list"));
+                const bullets = $createListNode("bullet");
+                const firstBullet = li(
+                    text("First bullet with "),
+                    text("bold", "bold"),
+                    text(" word")
+                );
+                const secondBullet = li(text("Second bullet with nested:"));
+                const nested = $createListNode("bullet");
+                nested.append(liText("Sub-bullet one"));
+                nested.append(
+                    li(text("Sub-bullet two with "), text("italic", "italic"))
+                );
+                secondBullet.append(nested);
+                bullets.append(firstBullet, secondBullet, liText("Third top-level bullet"));
+                root.append(bullets);
+
+                root.append(heading("h2", "Numbered steps"));
+                const numbers = $createListNode("number");
+                numbers.append(liText("Plan the work"));
+                numbers.append(li(text("Do the work with "), text("care", "italic")));
+                numbers.append(liText("Review the work"));
+                root.append(numbers);
+
+                root.append(heading("h2", "Reference table"));
+                const table = $createTableNode();
+                [
+                    ["Field", "Purpose", "Notes"],
+                    ["Title", "Basic text", "Should remain plain"],
+                    ["Description", "Rich text body", "May include nested structure"],
+                    ["Status", "Workflow value", "Useful for follow-up edits"]
+                ].forEach(rowValues => {
+                    const row = $createTableRowNode();
+                    rowValues.forEach(value => {
+                        const cell = $createTableCellNode();
+                        cell.append(paragraph($createTextNode(value)));
+                        row.append(cell);
+                    });
+                    table.append(row);
+                });
+                root.append(table);
+
+                root.append(heading("h2", "Quoted wisdom"));
+                const quote = $createQuoteNode();
+                quote.append(
+                    $createTextNode(
+                        "Be careful when replacing only part of a document: broad replacements can accidentally remove formatting outside the intended section."
+                    )
+                );
+                root.append(quote);
+
+                root.append(heading("h2", "Line breaks"));
+                root.append(
+                    paragraph(
+                        $createTextNode("First line"),
+                        $createLineBreakNode(),
+                        $createTextNode("Second line"),
+                        $createLineBreakNode(),
+                        $createTextNode("Third line — all one atom.")
+                    )
+                );
+            });
+
+            window.lexicalEditor = editor;
+            window.editorReady = true;
+        </script>
+    </body>
+</html>

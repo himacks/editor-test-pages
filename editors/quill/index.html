@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>Quill — Atomization Fixture</title>
+        <link rel="stylesheet" href="../../shared.css" />
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css"
+        />
+        <style>
+            #editor {
+                background: var(--surface);
+                color: var(--surface-fg);
+            }
+            #editor .ql-editor {
+                min-height: 480px;
+                padding: 16px 20px;
+            }
+            .ql-snow.ql-toolbar {
+                background: #f6f7fa;
+                border-color: var(--surface-border);
+            }
+            .ql-container.ql-snow {
+                border-color: var(--surface-border);
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <a class="back-link" href="../../">← all fixtures</a>
+            <header>
+                <h1>Quill</h1>
+                <p class="description">
+                    Quill v2 with the Snow theme. Loaded from jsDelivr.
+                </p>
+                <p class="fixture-note">
+                    Quill core omits table editing intentionally, so the seed content
+                    skips the reference table. Everything else matches the canonical
+                    atomization document.
+                </p>
+            </header>
+
+            <main>
+                <div id="editor"></div>
+            </main>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
+        <script>
+            const quill = new Quill("#editor", { theme: "snow" });
+
+            const seed = `
+<h1>Atomization Test Document</h1>
+<p>This paragraph contains <strong>bold text</strong>, <em>italic emphasis</em>, an inline <code>code-token</code>, and a <a href="https://example.com">link to nowhere</a> — all within a single atom because inline formatting does not split atoms.</p>
+<p>A second paragraph is its own atom, with punctuation and numbers like 12345.</p>
+<h2>Bulleted list</h2>
+<ul>
+  <li>First bullet with <strong>bold</strong> word</li>
+  <li>Second bullet with nested:
+    <ul>
+      <li>Sub-bullet one</li>
+      <li>Sub-bullet two with <em>italic</em></li>
+    </ul>
+  </li>
+  <li>Third top-level bullet</li>
+</ul>
+<h2>Numbered steps</h2>
+<ol>
+  <li>Plan the work</li>
+  <li>Do the work with <em>care</em></li>
+  <li>Review the work</li>
+</ol>
+<h2>Quoted wisdom</h2>
+<blockquote>Be careful when replacing only part of a document: broad replacements can accidentally remove formatting outside the intended section.</blockquote>
+<h2>Line breaks</h2>
+<p>First line<br>Second line<br>Third line — all one atom.</p>
+`;
+
+            quill.clipboard.dangerouslyPasteHTML(seed.trim());
+            window.quill = quill;
+            window.editorReady = true;
+        </script>
+    </body>
+</html>

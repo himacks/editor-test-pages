@@ -1,0 +1,157 @@
+/* Shared shell styling. Editor surfaces get scoped styles per fixture. */
+
+:root {
+    color-scheme: light dark;
+    --bg: #0f1115;
+    --fg: #e6e9ef;
+    --muted: #8b93a7;
+    --panel: #161922;
+    --panel-border: #262a36;
+    --accent: #4cc2ff;
+    --accent-hover: #7fd3ff;
+    --surface: #ffffff;
+    --surface-fg: #1a1d24;
+    --surface-border: #d8dce5;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 32px 24px;
+    background: var(--bg);
+    color: var(--fg);
+    font-family:
+        -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.container {
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+header h1 {
+    margin: 0 0 4px;
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+header .description {
+    margin: 0 0 24px;
+    color: var(--muted);
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 16px;
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.back-link:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+}
+
+.fixture-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+}
+
+.fixture-card {
+    display: block;
+    padding: 18px 20px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    color: var(--fg);
+    text-decoration: none;
+    transition:
+        border-color 0.15s,
+        transform 0.15s;
+}
+
+.fixture-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+}
+
+.fixture-card h2 {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.fixture-card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.fixture-note {
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.editor-surface {
+    background: var(--surface);
+    color: var(--surface-fg);
+    border: 1px solid var(--surface-border);
+    border-radius: 6px;
+    padding: 16px 20px;
+    min-height: 480px;
+    outline: none;
+}
+
+.editor-surface:focus,
+.editor-surface:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(76, 194, 255, 0.18);
+}
+
+/* Common rich-text rendering inside contenteditable surfaces. */
+.editor-surface h1 { font-size: 24px; margin: 0 0 12px; }
+.editor-surface h2 { font-size: 19px; margin: 18px 0 8px; }
+.editor-surface p,
+.editor-surface ul,
+.editor-surface ol,
+.editor-surface blockquote,
+.editor-surface table { margin: 8px 0; }
+.editor-surface ul, .editor-surface ol { padding-left: 24px; }
+.editor-surface code {
+    background: #f1f2f6;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 13px;
+}
+.editor-surface a { color: #1f6feb; }
+.editor-surface blockquote {
+    border-left: 3px solid var(--surface-border);
+    padding-left: 12px;
+    color: #555;
+    font-style: italic;
+}
+.editor-surface table {
+    border-collapse: collapse;
+    width: 100%;
+}
+.editor-surface th,
+.editor-surface td {
+    border: 1px solid var(--surface-border);
+    padding: 6px 10px;
+    text-align: left;
+}
+.editor-surface th { background: #f6f7fa; font-weight: 600; }
