@@ -151,7 +151,7 @@
                 tableEditing,
                 tableNodes
             } from "https://esm.sh/prosemirror-tables@1.6.4";
-            import { history } from "https://esm.sh/prosemirror-history@1.4.1";
+            import { history, undo, redo } from "https://esm.sh/prosemirror-history@1.4.1";
             import { baseKeymap } from "https://esm.sh/prosemirror-commands@1.5.2";
             import { keymap } from "https://esm.sh/prosemirror-keymap@1.2.2";
 
@@ -177,6 +177,11 @@
                     doc,
                     plugins: [
                         history(),
+                        keymap({
+                            "Mod-z": undo,
+                            "Mod-y": redo,
+                            "Shift-Mod-z": redo
+                        }),
                         columnResizing(),
                         tableEditing(),
                         keymap(baseKeymap)

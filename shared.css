@@ -106,9 +106,16 @@ header .description {
     font-size: 13px;
 }
 
+.editor-surface,
+.ck-content,
+.ProseMirror,
+.ql-editor {
+    /* Editor content areas should never inherit the dark shell's color. */
+    color: var(--surface-fg);
+}
+
 .editor-surface {
     background: var(--surface);
-    color: var(--surface-fg);
     border: 1px solid var(--surface-border);
     border-radius: 6px;
     padding: 16px 20px;

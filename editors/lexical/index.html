@@ -4,21 +4,6 @@
         <meta charset="utf-8" />
         <title>Lexical — Atomization Fixture</title>
         <link rel="stylesheet" href="../../shared.css" />
-        <style>
-            #editor[contenteditable] {
-                min-height: 480px;
-                padding: 16px 20px;
-                background: var(--surface);
-                color: var(--surface-fg);
-                border: 1px solid var(--surface-border);
-                border-radius: 6px;
-                outline: none;
-            }
-            #editor:focus {
-                border-color: var(--accent);
-                box-shadow: 0 0 0 3px rgba(76, 194, 255, 0.18);
-            }
-        </style>
     </head>
     <body>
         <div class="container">
@@ -26,30 +11,38 @@
             <header>
                 <h1>Lexical</h1>
                 <p class="description">
-                    Lexical headless API with rich-text, list, and table nodes. Content is
-                    built programmatically because Lexical has no public HTML-to-state
-                    parser at this layer.
+                    Lexical via the official <code>@lexical/react</code> package, with
+                    the standard RichText, History, List, Table, and Link plugins.
+                    Paste, backspace, and undo come from those plugins — no custom
+                    keyboard handling.
                 </p>
             </header>
 
             <main>
-                <div
-                    id="editor"
-                    class="editor-surface"
-                    contenteditable="true"
-                    role="textbox"
-                    aria-label="Lexical fixture"
-                ></div>
+                <div id="root"></div>
             </main>
         </div>
 
         <script type="module">
+            import React, { useEffect, useRef } from "https://esm.sh/react@18.3.1";
+            import { createRoot } from "https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1";
+
+            // All @lexical/react subpaths share the same dep pin so esm.sh dedupes.
+            import { LexicalComposer } from "https://esm.sh/@lexical/react@0.21.0/LexicalComposer?deps=react@18.3.1,react-dom@18.3.1,lexical@0.21.0";
+            import { ContentEditable } from "https://esm.sh/@lexical/react@0.21.0/LexicalContentEditable?deps=react@18.3.1,react-dom@18.3.1,lexical@0.21.0";
+            import { RichTextPlugin } from "https://esm.sh/@lexical/react@0.21.0/LexicalRichTextPlugin?deps=react@18.3.1,react-dom@18.3.1,lexical@0.21.0";
+            import { HistoryPlugin } from "https://esm.sh/@lexical/react@0.21.0/LexicalHistoryPlugin?deps=react@18.3.1,react-dom@18.3.1,lexical@0.21.0";
+            import { ListPlugin } from "https://esm.sh/@lexical/react@0.21.0/LexicalListPlugin?deps=react@18.3.1,react-dom@18.3.1,lexical@0.21.0";
+            import { TablePlugin } from "https://esm.sh/@lexical/react@0.21.0/LexicalTablePlugin?deps=react@18.3.1,react-dom@18.3.1,lexical@0.21.0";
+            import { LinkPlugin } from "https://esm.sh/@lexical/react@0.21.0/LexicalLinkPlugin?deps=react@18.3.1,react-dom@18.3.1,lexical@0.21.0";
+            import { LexicalErrorBoundary } from "https://esm.sh/@lexical/react@0.21.0/LexicalErrorBoundary?deps=react@18.3.1,react-dom@18.3.1,lexical@0.21.0";
+            import { useLexicalComposerContext } from "https://esm.sh/@lexical/react@0.21.0/LexicalComposerContext?deps=react@18.3.1,react-dom@18.3.1,lexical@0.21.0";
+
             import {
                 $createParagraphNode,
                 $createLineBreakNode,
                 $createTextNode,
-                $getRoot,
-                createEditor
+                $getRoot
             } from "https://esm.sh/lexical@0.21.0";
             import {
                 $createHeadingNode,
@@ -76,25 +69,6 @@
                 LinkNode
             } from "https://esm.sh/@lexical/link@0.21.0?deps=lexical@0.21.0";
 
-            const editor = createEditor({
-                namespace: "atomization-test",
-                nodes: [
-                    HeadingNode,
-                    QuoteNode,
-                    ListNode,
-                    ListItemNode,
-                    TableNode,
-                    TableCellNode,
-                    TableRowNode,
-                    LinkNode
-                ],
-                onError(error) {
-                    console.error(error);
-                }
-            });
-
-            editor.setRootElement(document.querySelector("#editor"));
-
             const text = (value, format) => {
                 const node = $createTextNode(value);
                 if (format) node.toggleFormat(format);
@@ -113,7 +87,7 @@
             const li = (...children) => $createListItemNode().append(...children);
             const liText = value => li($createTextNode(value));
 
-            editor.update(() => {
+            function seedContent() {
                 const root = $getRoot();
                 root.clear();
 
@@ -147,10 +121,8 @@
 
                 root.append(heading("h2", "Bulleted list"));
                 const bullets = $createListNode("bullet");
-                const firstBullet = li(
-                    text("First bullet with "),
-                    text("bold", "bold"),
-                    text(" word")
+                bullets.append(
+                    li(text("First bullet with "), text("bold", "bold"), text(" word"))
                 );
                 const secondBullet = li(text("Second bullet with nested:"));
                 const nested = $createListNode("bullet");
@@ -159,7 +131,8 @@
                     li(text("Sub-bullet two with "), text("italic", "italic"))
                 );
                 secondBullet.append(nested);
-                bullets.append(firstBullet, secondBullet, liText("Third top-level bullet"));
+                bullets.append(secondBullet);
+                bullets.append(liText("Third top-level bullet"));
                 root.append(bullets);
 
                 root.append(heading("h2", "Numbered steps"));
@@ -206,10 +179,59 @@
                         $createTextNode("Third line — all one atom.")
                     )
                 );
-            });
+            }
 
-            window.lexicalEditor = editor;
-            window.editorReady = true;
+            function SeedPlugin() {
+                const [editor] = useLexicalComposerContext();
+                const seeded = useRef(false);
+                useEffect(() => {
+                    if (seeded.current) return;
+                    seeded.current = true;
+                    editor.update(seedContent);
+                    window.lexicalEditor = editor;
+                    window.editorReady = true;
+                }, [editor]);
+                return null;
+            }
+
+            function App() {
+                const config = {
+                    namespace: "atomization-test",
+                    nodes: [
+                        HeadingNode,
+                        QuoteNode,
+                        ListNode,
+                        ListItemNode,
+                        TableNode,
+                        TableCellNode,
+                        TableRowNode,
+                        LinkNode
+                    ],
+                    onError(err) {
+                        console.error(err);
+                    },
+                    theme: {}
+                };
+                return React.createElement(
+                    LexicalComposer,
+                    { initialConfig: config },
+                    React.createElement(RichTextPlugin, {
+                        contentEditable: React.createElement(ContentEditable, {
+                            className: "editor-surface",
+                            ariaLabel: "Lexical fixture"
+                        }),
+                        placeholder: React.createElement("span"),
+                        ErrorBoundary: LexicalErrorBoundary
+                    }),
+                    React.createElement(HistoryPlugin),
+                    React.createElement(ListPlugin),
+                    React.createElement(TablePlugin),
+                    React.createElement(LinkPlugin),
+                    React.createElement(SeedPlugin)
+                );
+            }
+
+            createRoot(document.querySelector("#root")).render(React.createElement(App));
         </script>
     </body>
 </html>
